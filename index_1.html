@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadística Estática con Porcentajes</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <style>
+        :root {
+            --bg: #f4f7f6;
+            --text: #333;
+            --white: #fff;
+            --c-discreto: #ff6b6b;
+            --c-continuo: #1dd1a1;
+            --c-cualitativo: #5f27cd;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2rem;
+            color: #2c3e50;
+        }
+        .section {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-top: 5px solid #ccc;
+        }
+        .s-discreto { border-top-color: var(--c-discreto); }
+        .s-continuo { border-top-color: var(--c-continuo); }
+        .s-cualitativo { border-top-color: var(--c-cualitativo); }
+
+        .header-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        h2 { margin: 0; font-size: 1.5rem; }
+        
+        .description {
+            background-color: #f8f9fa;
+            border-left: 4px solid #ccc;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            color: #555;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .desc-d { border-left-color: var(--c-discreto); }
+        .desc-c { border-left-color: var(--c-continuo); }
+        .desc-q { border-left-color: var(--c-cualitativo); }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: transform 0.1s;
+        }
+        button:active { transform: scale(0.98); }
+        .btn-d { background: var(--c-discreto); }
+        .btn-c { background: var(--c-continuo); }
+        .btn-q { background: var(--c-cualitativo); }
+
+        .data-box {
+            background: #2d3436;
+            color: #dfe6e9;
+            padding: 15px;
+            border-radius: 5px;
+            height: 80px;
+            overflow-y: scroll;
+            font-family: 'Consolas', monospace;
+            margin-bottom: 30px;
+            word-wrap: break-word;
+            font-size: 0.85rem;
+        }
+        .label-data {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+            font-size: 0.9rem;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .chart-card {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            height: 300px;
+        }
+        .chart-title {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Reporte Estadístico con Datos Fijos</h1>
+
+    <div class="section s-discreto">
+        <div class="header-box">
+            <h2>1. Datos Discretos (Dados)</h2>
+            <button class="btn-d" onclick="runDiscreto()">Recargar Datos Fijos</button>
+        </div>
+        <p class="description desc-d">
+            <strong>Definición:</strong> Son aquellos que toman valores aislados, generalmente números enteros, y no admiten valores intermedios. <br>
+            <strong>Ejemplo:</strong> Lanzamiento de un dado 100 veces. Los resultados solo pueden ser números enteros del 1 al 6. No existe un resultado como "3.5".
+        </p>
+        <span class="label-data">Conjunto de 100 datos fijos:</span>
+        <div id="data-discreto" class="data-box">Cargando...</div>
+        
+        <div class="charts-grid">
+            <div class="chart-card"><div class="chart-title">Histograma</div><canvas id="d_hist"></canvas></div>
+            <div class="chart-card"><div class="chart-title">Diagrama de Barras</div><canvas id="d_bar"></canvas></div>
+            <div class="chart-card"><div class="chart-title">Polígono de Frecuencias</div><canvas id="d_poly"></canvas></div>
+            <div class="chart-card"><div class="chart-title">Ojiva (Acumulada)</div><canvas id="d_ogive"></canvas></div>
+            <div class="chart-card"><div class="chart-title">Gráfica de Pastel</div><canvas id="d_pie"></canvas></div>
+        </div>
+    </div>
+
+    <div class="section s-continuo">
+        <div class="header-box">
+            <h2>2. Datos Continuos (Estaturas)</h2>
+            <button class="btn-c" onclick="runContinuo()">Recargar Datos Fijos</button>
+        </div>
+        <p class="description desc-c">
+            <strong>Definición:</strong> Son aquellos que pueden tomar cualquier valor dentro de un intervalo específico. Suelen resultar de mediciones y pueden tener decimales.<br>
+            <strong>Ejemplo:</strong> Estatura de 100 personas (entre 1.50m y 2.00m). Aquí agrupamos los datos en intervalos de clase (ej. de 1.60 a 1.70) para facilitar su análisis.
+        </p>
+        <span class="label-data">Conjunto de 100 datos fijos:</span>
+        <div id="data-continuo" class="data-box">Cargando...</div>
+
+        <div class="charts-grid">
+            <div class="chart-card"><div class="chart-title">Histograma (Intervalos)</div><canvas id="c_hist"></canvas></div>
+            <div class="chart-card"><div class="chart-title">Diagrama de Barras</div><canvas id="c_bar"></canvas></div>
+            <div class="chart-card"><div class="chart-title">Polígono de Frecuencias</div><canvas id="c_poly"></canvas></div>
+            <div class="chart-card"><div class="chart-title">Ojiva (Acumulada)</div><canvas id="c_ogive"></canvas></div>
+            <div class="chart-card"><div class="chart-title">Gráfica de Pastel</div><canvas id="c_pie"></canvas></div>
+        </div>
+    </div>
+
+    <div class="section s-cualitativo">
+        <div class="header-box">
+            <h2>3. Datos Cualitativos (Marcas)</h2>
+            <button class="btn-q" onclick="runCualitativo()">Recargar Datos Fijos</button>
+        </div>
+        <p class="description desc-q">
+            <strong>Definición:</strong> Se refieren a características o cualidades que no pueden ser medidas con números, sino que se clasifican en categorías o atributos.<br>
+            <strong>Ejemplo:</strong> Preferencia de marca de celular de 100 usuarios. Las respuestas son nombres (textos) y no números. Se analizan contando cuántas veces aparece cada categoría.
+        </p>
+        <span class="label-data">Conjunto de 100 datos fijos:</span>
+        <div id="data-cualitativo" class="data-box">Cargando...</div>
+
+        <div class="charts-grid">
+            <div class="chart-card"><div class="chart-title">Histograma (Simulado)</div><canvas id="q_hist"></canvas></div>
+            <div class="chart-card"><div class="chart-title">Diagrama de Barras</div><canvas id="q_bar"></canvas></div>
+            <div class="chart-card"><div class="chart-title">Polígono de Frecuencias</div><canvas id="q_poly"></canvas></div>
+            <div class="chart-card"><div class="chart-title">Ojiva (Pareto Acumulado)</div><canvas id="q_ogive"></canvas></div>
+            <div class="chart-card"><div class="chart-title">Gráfica de Pastel</div><canvas id="q_pie"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    Chart.register(ChartDataLabels);
+
+    let chartStore = {};
+
+    const datasetDiscreto = [
+        1, 6, 3, 2, 5, 4, 1, 2, 3, 6, 5, 4, 3, 2, 1, 1, 6, 5, 4, 3,
+        2, 5, 6, 1, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2,
+        1, 2, 3, 4, 5, 6, 1, 2, 2, 3, 4, 4, 5, 6, 1, 2, 3, 5, 5, 6,
+        1, 1, 2, 3, 4, 5, 6, 2, 3, 4, 1, 5, 6, 3, 2, 4, 5, 1, 6, 3,
+        2, 4, 5, 1, 6, 3, 2, 4, 5, 1, 6, 3, 2, 4, 5, 1, 6, 3, 2, 4
+    ];
+
+    const datasetContinuo = [
+        1.52, 1.65, 1.78, 1.85, 1.92, 1.55, 1.68, 1.72, 1.88, 1.95,
+        1.62, 1.66, 1.75, 1.82, 1.58, 1.69, 1.77, 1.81, 1.91, 1.53,
+        1.64, 1.70, 1.79, 1.86, 1.59, 1.67, 1.73, 1.89, 1.98, 1.61,
+        1.63, 1.74, 1.83, 1.56, 1.71, 1.80, 1.90, 1.54, 1.60, 1.76,
+        1.84, 1.57, 1.93, 1.65, 1.72, 1.78, 1.85, 1.55, 1.68, 1.99,
+        1.62, 1.75, 1.82, 1.58, 1.69, 1.77, 1.81, 1.91, 1.53, 1.64,
+        1.70, 1.79, 1.86, 1.59, 1.67, 1.73, 1.89, 1.61, 1.63, 1.74,
+        1.83, 1.56, 1.71, 1.80, 1.90, 1.54, 1.60, 1.76, 1.84, 1.57,
+        1.65, 1.72, 1.78, 1.85, 1.55, 1.68, 1.75, 1.82, 1.58, 1.69,
+        1.77, 1.81, 1.91, 1.53, 1.64, 1.70, 1.79, 1.86, 1.59, 1.67
+    ];
+
+    const datasetCualitativo = [
+        "Samsung", "Apple", "Xiaomi", "Samsung", "Motorola", "Apple", "Huawei", "Samsung", "Xiaomi", "Apple",
+        "Samsung", "Apple", "Xiaomi", "Motorola", "Huawei", "Samsung", "Apple", "Xiaomi", "Samsung", "Motorola",
+        "Apple", "Huawei", "Samsung", "Xiaomi", "Apple", "Samsung", "Apple", "Xiaomi", "Motorola", "Huawei",
+        "Samsung", "Apple", "Xiaomi", "Samsung", "Motorola", "Apple", "Huawei", "Samsung", "Xiaomi", "Apple",
+        "Samsung", "Apple", "Xiaomi", "Motorola", "Huawei", "Samsung", "Apple", "Xiaomi", "Samsung", "Motorola",
+        "Apple", "Huawei", "Samsung", "Xiaomi", "Apple", "Samsung", "Apple", "Xiaomi", "Motorola", "Huawei",
+        "Samsung", "Apple", "Xiaomi", "Samsung", "Motorola", "Apple", "Huawei", "Samsung", "Xiaomi", "Apple",
+        "Samsung", "Apple", "Xiaomi", "Motorola", "Huawei", "Samsung", "Apple", "Xiaomi", "Samsung", "Motorola",
+        "Apple", "Huawei", "Samsung", "Xiaomi", "Apple", "Samsung", "Apple", "Xiaomi", "Motorola", "Huawei",
+        "Samsung", "Apple", "Xiaomi", "Samsung", "Motorola", "Apple", "Huawei", "Samsung", "Xiaomi", "Apple"
+    ];
+
+    function destroyChart(id) {
+        if (chartStore[id]) {
+            chartStore[id].destroy();
+        }
+    }
+
+    function createChart(id, type, labels, data, color, options = {}) {
+        destroyChart(id);
+        const ctx = document.getElementById(id).getContext('2d');
+        
+        let datasetConfig = {
+            label: 'Frecuencia',
+            data: data,
+            backgroundColor: type === 'pie' ? getColors(data.length) : color + '80',
+            borderColor: type === 'pie' ? '#fff' : color,
+            borderWidth: 1,
+            fill: (type === 'line' && options.fill),
+            tension: 0.3
+        };
+
+        if (options.isOgive) {
+            datasetConfig.stepped = false;
+            datasetConfig.fill = false;
+        }
+
+        let pluginsConfig = {
+            legend: { display: type === 'pie' },
+            datalabels: {
+                display: false
+            }
+        };
+
+        if (type === 'pie') {
+            pluginsConfig.datalabels = {
+                display: true,
+                color: '#fff',
+                font: { weight: 'bold', size: 14 },
+                formatter: (value, ctx) => {
+                    let sum = 0;
+                    let dataArr = ctx.chart.data.datasets[0].data;
+                    dataArr.map(data => { sum += data; });
+                    let percentage = (value * 100 / sum).toFixed(1) + "%";
+                    return percentage;
+                }
+            };
+        }
+
+        let finalOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: pluginsConfig,
+            scales: (type === 'pie') ? {} : { y: { beginAtZero: true } }
+        };
+
+        if (options.isHistogram) {
+            finalOptions.scales.x = { grid: { offset: false } };
+            datasetConfig.barPercentage = 1.0;
+            datasetConfig.categoryPercentage = 1.0;
+        }
+
+        chartStore[id] = new Chart(ctx, {
+            type: type,
+            data: {
+                labels: labels,
+                datasets: [datasetConfig]
+            },
+            options: finalOptions
+        });
+    }
+
+    function getColors(count) {
+        let colors = ['#e74c3c', '#3498db', '#9b59b6', '#2ecc71', '#f1c40f', '#e67e22', '#1abc9c', '#34495e'];
+        return Array(count).fill().map((_, i) => colors[i % colors.length]);
+    }
+
+    function calculateCumulative(dataArray) {
+        let cumulative = [];
+        dataArray.reduce((a, b, i) => cumulative[i] = a + b, 0);
+        return cumulative;
+    }
+
+    function runDiscreto() {
+        let rawData = datasetDiscreto;
+        let counts = [0, 0, 0, 0, 0, 0];
+        
+        rawData.forEach(val => {
+            counts[val-1]++;
+        });
+
+        document.getElementById('data-discreto').innerText = rawData.join(", ");
+        
+        let labels = ['1', '2', '3', '4', '5', '6'];
+        let cumulative = calculateCumulative(counts);
+        let color = '#ff6b6b';
+
+        createChart('d_hist', 'bar', labels, counts, color, { isHistogram: true });
+        createChart('d_bar', 'bar', labels, counts, color);
+        createChart('d_poly', 'line', labels, counts, color, { fill: true });
+        createChart('d_ogive', 'line', labels, cumulative, color, { isOgive: true });
+        createChart('d_pie', 'pie', labels, counts, color);
+    }
+
+    function runContinuo() {
+        let rawData = datasetContinuo;
+        let bins = [0, 0, 0, 0, 0]; 
+        let labels = ['1.50-1.60', '1.60-1.70', '1.70-1.80', '1.80-1.90', '1.90-2.00'];
+        
+        rawData.forEach(h => {
+            if (h < 1.60) bins[0]++;
+            else if (h < 1.70) bins[1]++;
+            else if (h < 1.80) bins[2]++;
+            else if (h < 1.90) bins[3]++;
+            else bins[4]++;
+        });
+
+        document.getElementById('data-continuo').innerText = rawData.join(" | ");
+
+        let cumulative = calculateCumulative(bins);
+        let color = '#1dd1a1';
+
+        createChart('c_hist', 'bar', labels, bins, color, { isHistogram: true });
+        createChart('c_bar', 'bar', labels, bins, color);
+        createChart('c_poly', 'line', labels, bins, color, { fill: true });
+        createChart('c_ogive', 'line', labels, cumulative, color, { isOgive: true });
+        createChart('c_pie', 'pie', labels, bins, color);
+    }
+
+    function runCualitativo() {
+        let brands = ['Samsung', 'Apple', 'Xiaomi', 'Motorola', 'Huawei'];
+        let rawData = datasetCualitativo;
+        let counts = [0, 0, 0, 0, 0];
+        
+        rawData.forEach(brand => {
+            let idx = brands.indexOf(brand);
+            if (idx !== -1) counts[idx]++;
+        });
+
+        document.getElementById('data-cualitativo').innerText = rawData.join(", ");
+
+        let cumulative = calculateCumulative(counts);
+        let color = '#5f27cd';
+
+        createChart('q_hist', 'bar', brands, counts, color, { isHistogram: true });
+        createChart('q_bar', 'bar', brands, counts, color);
+        createChart('q_poly', 'line', brands, counts, color, { fill: true });
+        createChart('q_ogive', 'line', brands, cumulative, color, { isOgive: true });
+        createChart('q_pie', 'pie', brands, counts, color);
+    }
+
+    window.onload = function() {
+        runDiscreto();
+        runContinuo();
+        runCualitativo();
+    };
+</script>
+
+</body>
+</html>
